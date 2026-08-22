@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaAlert Smart Water — Prototype</title>
+<style>
+:root{
+  --navy:#09283f; --blue:#0b7fab; --cyan:#35c8d8; --aqua:#dff8f7;
+  --green:#2e9d70; --amber:#e7a52b; --red:#d9534f; --ink:#173042;
+  --muted:#6a7c87; --bg:#f3f8fa; --card:#ffffff; --line:#dce8ec;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:linear-gradient(180deg,var(--navy),#0a4059);color:white;padding:22px 16px;position:fixed;inset:0 auto 0 0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:21px;margin-bottom:28px}.drop{width:38px;height:38px;border-radius:50% 50% 50% 5px;transform:rotate(-45deg);background:linear-gradient(135deg,var(--cyan),#73e2d7);display:grid;place-items:center}.drop span{transform:rotate(45deg);font-size:18px}
+.nav button{width:100%;border:0;background:transparent;color:#d8edf3;text-align:left;padding:12px;border-radius:10px;margin:3px 0}.nav button.active,.nav button:hover{background:rgba(255,255,255,.13);color:white}
+.side-note{position:absolute;bottom:18px;left:16px;right:16px;font-size:11px;line-height:1.45;color:#b8d6df;border-top:1px solid rgba(255,255,255,.15);padding-top:14px}
+.main{margin-left:235px;width:calc(100% - 235px);padding:24px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.title h1{margin:0;font-size:28px}.title p{margin:5px 0;color:var(--muted)}
+.live{display:flex;align-items:center;gap:8px;background:white;border:1px solid var(--line);padding:9px 13px;border-radius:999px;font-size:13px}.dot{width:9px;height:9px;background:var(--green);border-radius:50%}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 5px 16px rgba(20,60,80,.04)}.metric{font-size:27px;font-weight:800;margin-top:8px}.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}.sub{font-size:12px;color:var(--muted);margin-top:5px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px}.map{height:410px;position:relative;overflow:hidden;background:#e6f4f6;border-radius:12px;border:1px solid var(--line)}
+.map:before,.map:after{content:"";position:absolute;background:#c4e0e5}.map:before{width:110%;height:42px;left:-5%;top:45%;transform:rotate(-13deg)}.map:after{width:40px;height:120%;left:56%;top:-10%;transform:rotate(24deg)}
+.pipe{position:absolute;height:8px;background:#48a9bd;border-radius:8px;z-index:2}.p1{width:65%;top:30%;left:10%;transform:rotate(8deg)}.p2{width:52%;top:66%;left:28%;transform:rotate(-15deg)}.p3{width:42%;top:47%;left:39%;transform:rotate(45deg)}
+.marker{position:absolute;z-index:5;width:20px;height:20px;border-radius:50%;border:4px solid white;box-shadow:0 2px 8px #547;animation:pulse 1.8s infinite}.m1{left:34%;top:35%;background:var(--red)}.m2{left:69%;top:57%;background:var(--amber)}.m3{left:23%;top:72%;background:var(--green)}@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(217,83,79,.12)}}
+.map-label{position:absolute;z-index:6;top:14px;left:14px;background:white;padding:9px 11px;border-radius:10px;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,.08)}.legend{position:absolute;z-index:6;bottom:12px;left:12px;background:white;padding:9px;border-radius:10px;font-size:11px;display:flex;gap:12px}.lg{display:flex;gap:5px;align-items:center}.sq{width:9px;height:9px;border-radius:50%}
+.section-title{font-weight:800;margin-bottom:12px}.incident{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.badge{font-size:10px;padding:4px 7px;border-radius:999px;font-weight:800}.urgent{background:#ffe1df;color:#a8322d}.watch{background:#fff1d5;color:#93600b}.ok{background:#ddf4e9;color:#176b48}.incident p{font-size:12px;color:var(--muted);margin:7px 0}.btn{border:0;border-radius:9px;padding:8px 11px;background:var(--navy);color:white;font-size:12px}.btn.secondary{background:#e7f3f6;color:var(--navy)}.btn.danger{background:var(--red)}
+.lower{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}.bar{height:10px;background:#e8eef0;border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:99px}.statline{display:flex;justify-content:space-between;font-size:12px;margin:11px 0 5px}.sms{background:var(--navy);color:white}.sms .label{color:#a8c8d3}.smsbox{background:#f5fbfc;color:var(--ink);border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin-top:10px}.tag{display:inline-block;background:#dff8f7;color:#08738a;border-radius:999px;padding:4px 7px;font-size:10px;margin:2px}
+.footer{margin-top:18px;font-size:11px;color:var(--muted);text-align:center}
+.page{display:none}.page.active{display:block}
+@media(max-width:900px){.sidebar{width:70px;padding:15px 8px}.logo strong,.nav span,.side-note{display:none}.main{margin-left:70px;width:calc(100% - 70px);padding:15px}.cards{grid-template-columns:repeat(2,1fr)}.grid,.lower{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><div class="drop"><span>💧</span></div><strong>AquaAlert</strong></div>
+  <div class="nav">
+    <button class="active" onclick="showPage('dashboard',this)">◉ <span>Dashboard</span></button>
+    <button onclick="showPage('incidents',this)">⚠ <span>Incidents</span></button>
+    <button onclick="showPage('sensors',this)">⌁ <span>Sensor Network</span></button>
+    <button onclick="showPage('citizens',this)">✉ <span>Citizen Alerts</span></button>
+    <button onclick="showPage('analytics',this)">▥ <span>Analytics</span></button>
+    <button onclick="showPage('safety',this)">✓ <span>Safety & Privacy</span></button>
+  </div>
+  <div class="side-note">Grade 8 school-level simulation<br>Not a live municipal control system.</div>
+</aside>
+
+<main class="main">
+<section id="dashboard" class="page active">
+  <div class="top"><div class="title"><h1>Smart Water Dashboard</h1><p>Sense → Connect → Analyse → Locate → Decide → Communicate → Learn</p></div><div class="live"><span class="dot"></span> Simulation online</div></div>
+  <div class="cards">
+    <div class="card"><div class="label">Network sensors</div><div class="metric">48</div><div class="sub">42 normal · 4 watch · 2 investigating</div></div>
+    <div class="card"><div class="label">Open incidents</div><div class="metric" id="openCount">3</div><div class="sub">1 urgent · 2 suspected</div></div>
+    <div class="card"><div class="label">Detection time</div><div class="metric">18 min</div><div class="sub">Prototype target metric</div></div>
+    <div class="card"><div class="label">Water-loss target</div><div class="metric">25–50%</div><div class="sub">Project target, not guaranteed</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="section-title">GIS Incident Map</div>
+      <div class="map"><div class="map-label">Simulated municipal network · GPS/GIS view</div><div class="pipe p1"></div><div class="pipe p2"></div><div class="pipe p3"></div><div class="marker m1" title="Urgent incident"></div><div class="marker m2" title="Suspected leak"></div><div class="marker m3" title="Normal"></div><div class="legend"><div class="lg"><i class="sq" style="background:#d9534f"></i>Urgent</div><div class="lg"><i class="sq" style="background:#e7a52b"></i>Watch</div><div class="lg"><i class="sq" style="background:#2e9d70"></i>Normal</div></div></div>
+    </div>
+    <div class="card"><div class="section-title">Priority incidents</div>
+      <div class="incident"><div class="row"><b>ZA-204 · Central Valve</b><span class="badge urgent">URGENT</span></div><p>Acoustic burst + major pressure anomaly. Human approval required before isolation.</p><button class="btn" onclick="alert('Incident card opened: ZA-204\\nEvidence: acoustic burst + pressure anomaly\\nAction: authorised team review')">Open incident card</button></div>
+      <div class="incident"><div class="row"><b>ZA-188 · North Section</b><span class="badge watch">SUSPECTED</span></div><p>Possible micro-leak. Night-flow analysis recommended between 02:00–04:00.</p><button class="btn secondary" onclick="alert('Investigation scheduled for the low-noise analysis window: 02:00–04:00.')">Review</button></div>
+      <div class="incident"><div class="row"><b>ZA-173 · East Estate</b><span class="badge watch">WATCH</span></div><p>Repeated anomaly detected. Historical trend suggests maintenance review.</p><button class="btn secondary" onclick="alert('Historical risk trend opened.')">View trend</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="incidents" class="page">
+<div class="top"><div class="title"><h1>Incident Workflow</h1><p>Evidence first. Human responsibility always.</p></div></div>
+<div class="card"><div class="section-title">How an alert becomes an incident</div>
+  <div class="cards">
+    <div class="card"><b>1. Sense</b><p class="sub">Acoustic + pressure readings arrive continuously.</p></div>
+    <div class="card"><b>2. Analyse</b><p class="sub">Cloud rules and ML classification estimate probability and severity.</p></div>
+    <div class="card"><b>3. Locate</b><p class="sub">Adjacent sensors compare detection times to estimate the leak zone.</p></div>
+    <div class="card"><b>4. Decide</b><p class="sub">Incident rules support action, but critical actions need human approval.</p></div>
+  </div>
+</div>
+<div class="card" style="margin-top:16px"><div class="section-title">Active incident cards</div>
+  <div class="incident"><div class="row"><b>ZA-204 · Central Valve</b><span class="badge urgent">URGENT</span></div><p>Evidence: acoustic burst + pressure anomaly · Status: awaiting authorised review</p><button class="btn danger" onclick="alert('Prototype only: no real valve can be isolated from this app. Human approval and formal utility procedures are required.')">Request authorised review</button></div>
+  <div class="incident"><div class="row"><b>ZA-188 · North Section</b><span class="badge watch">SUSPECTED</span></div><p>Evidence: acoustic signature · Status: investigation</p><button class="btn secondary" onclick="alert('Prototype: investigation notes saved.')">Add note</button></div>
+</div>
+</section>
+
+<section id="sensors" class="page">
+<div class="top"><div class="title"><h1>Sensor Network</h1><p>Simulated acoustic and pressure telemetry.</p></div></div>
+<div class="cards">
+  <div class="card"><div class="label">Acoustic sensors</div><div class="metric">32</div><div class="sub">Continuous vibration capture</div></div>
+  <div class="card"><div class="label">Pressure sensors</div><div class="metric">16</div><div class="sub">Normal-operation baseline</div></div>
+  <div class="card"><div class="label">IoT gateways</div><div class="metric">6</div><div class="sub">Secure data transmission</div></div>
+  <div class="card"><div class="label">Night analysis</div><div class="metric">02–04</div><div class="sub">Low-noise focus window</div></div>
+</div>
+<div class="card" style="margin-top:16px"><div class="section-title">Live simulated readings</div>
+  <div class="statline"><span>Sensor A-17 · Acoustic</span><b>Normal</b></div><div class="bar"><div class="fill" style="width:31%"></div></div>
+  <div class="statline"><span>Sensor P-08 · Pressure</span><b>Baseline</b></div><div class="bar"><div class="fill" style="width:68%"></div></div>
+  <div class="statline"><span>Sensor A-24 · Acoustic</span><b>Possible leak</b></div><div class="bar"><div class="fill" style="width:84%"></div></div>
+  <div class="statline"><span>Sensor P-11 · Pressure</span><b>Anomaly</b></div><div class="bar"><div class="fill" style="width:91%"></div></div>
+</div>
+</section>
+
+<section id="citizens" class="page">
+<div class="top"><div class="title"><h1>Citizen Alerts</h1><p>Every public message answers: what, next, and what should I do?</p></div></div>
+<div class="lower">
+  <div class="card sms"><div class="label">Suspected-leak SMS</div><div class="smsbox">AQUAALERT: A possible water leak has been detected near your area. Our water team is investigating. You may notice pressure changes. Please avoid entering flooded areas and report visible hazards through the municipality's official service channel. Further updates will follow.</div><button class="btn secondary" style="margin-top:10px" onclick="alert('SMS template selected for simulation.')">Use template</button></div>
+  <div class="card sms"><div class="label">Restoration SMS</div><div class="smsbox">AQUAALERT: Repairs in your area have been completed and the water network is being returned to normal operation. Pressure may take a short time to stabilise. If your supply remains affected after the restoration notice, report it through the official municipal channel.</div><button class="btn secondary" style="margin-top:10px" onclick="alert('Restoration template selected for simulation.')">Use template</button></div>
+  <div class="card"><div class="label">Message principles</div><p><span class="tag">Clear</span><span class="tag">Accessible</span><span class="tag">Honest</span><span class="tag">Actionable</span></p><p class="sub">Do not label suspected leaks as confirmed. Collect only the citizen information needed and protect it.</p></div>
+</div>
+</section>
+
+<section id="analytics" class="page">
+<div class="top"><div class="title"><h1>Analytics & Predictive Maintenance</h1><p>Historical data helps identify risk and prioritise maintenance.</p></div></div>
+<div class="cards">
+ <div class="card"><div class="label">Location accuracy</div><div class="metric">87%</div><div class="sub">Simulated prototype metric</div></div>
+ <div class="card"><div class="label">Repair response</div><div class="metric">42 min</div><div class="sub">Example measurement</div></div>
+ <div class="card"><div class="label">Citizen communication</div><div class="metric">6 min</div><div class="sub">Example measurement</div></div>
+ <div class="card"><div class="label">False-alert rate</div><div class="metric">4.2%</div><div class="sub">Example measurement</div></div>
+</div>
+<div class="card" style="margin-top:16px"><div class="section-title">Risk-based pipeline maintenance</div>
+ <div class="statline"><span>Central Valve Section</span><b>High risk</b></div><div class="bar"><div class="fill" style="width:92%"></div></div>
+ <div class="statline"><span>North Section</span><b>Medium-high</b></div><div class="bar"><div class="fill" style="width:74%"></div></div>
+ <div class="statline"><span>East Estate</span><b>Medium</b></div><div class="bar"><div class="fill" style="width:57%"></div></div>
+ <p class="sub">The report identifies detection time, location accuracy, estimated water saved, repair response time, communication speed, false-alert rate and high-risk sections as key measures.</p>
+</div>
+</section>
+
+<section id="safety" class="page">
+<div class="top"><div class="title"><h1>Safety, Privacy & Limitations</h1><p>A responsible prototype does not pretend to control real infrastructure.</p></div></div>
+<div class="cards">
+ <div class="card"><b>Human approval</b><p class="sub">Critical operational actions require authorised human decision-making.</p></div>
+ <div class="card"><b>Multiple evidence sources</b><p class="sub">Acoustic and pressure evidence can be combined before escalating an incident.</p></div>
+ <div class="card"><b>Privacy</b><p class="sub">Protect citizen contact data and collect only what is necessary.</p></div>
+ <div class="card"><b>Fallback process</b><p class="sub">Manual processes remain available if digital systems fail.</p></div>
+</div>
+<div class="card" style="margin-top:16px;border-left:5px solid var(--amber)"><b>Prototype limitation</b><p class="sub">This Grade 8 app is a simulated dashboard and workflow. It does not connect to real municipal sensors, GIS infrastructure, valves, SMS gateways or utility systems. A real deployment would require qualified installation, cybersecurity, procurement, maintenance, utility authorisation and formal operating procedures.</p></div>
+</section>
+
+<div class="footer">AquaAlert Smart Water · Grade 8 Digital Technology VOC Project · Pilot 2026 · School-level simulation</div>
+</main>
+</div>
+<script>
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
